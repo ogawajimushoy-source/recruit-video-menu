@@ -6,6 +6,12 @@
         "url": "https://www.youtube.com/watch?v=D1mfMK4ESdc&list=PLV5Mh5pcHKycSmWlhmMlGmfmX5AH_aUPo&index=4"
       }
     ],
+    "代表が答える100の質問": [
+      {
+        "label": "参考動画",
+        "url": "https://www.youtube.com/watch?v=GSOh8UaXhSg&t=31s"
+      }
+    ],
     "社員紹介（1名）": [
       {
         "label": "C.Aさん",
@@ -22,16 +28,28 @@
         "url": "https://www.youtube.com/watch?v=vQmKygPI9WM"
       }
     ],
+    "社員が答える100の質問": [
+      {
+        "label": "杏/anne 100の質問",
+        "url": "https://www.youtube.com/watch?v=GSOh8UaXhSg&t=31s"
+      }
+    ],
     "代表×社員 対談": [
       {
-        "label": "ファディー",
+        "label": "代表×社員(ファディー)",
         "url": "https://www.youtube.com/watch?v=zlmgIdUrc0Y&t=1s"
       }
     ],
     "社員×社員 対談": [
       {
-        "label": "C.Aさん×K.Tさん",
+        "label": "社員対談(C.Aさん×K.Tさん)",
         "url": "https://www.youtube.com/watch?v=zlmgIdUrc0Y&t=1s"
+      }
+    ],
+    "福利厚生紹介": [
+      {
+        "label": "商業施設運営会社",
+        "url": "https://www.youtube.com/watch?v=TjA0eawkn1E"
       }
     ],
     "ルームツアー": [
@@ -202,6 +220,11 @@
       "label": "会社・仕事",
       "title": "会社の雰囲気や仕事内容を伝えたい",
       "examples": "会社紹介、事業内容紹介、福利厚生紹介、オフィスツアー"
+    },
+    "series": {
+      "label": "シリーズ",
+      "title": "テーマごとに、想いや現場の声を伝えたい",
+      "examples": "代表が語るシリーズ、社員が語るシリーズ"
     }
   },
   "seriesIntro": {
