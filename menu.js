@@ -602,6 +602,67 @@
     });
   }
 
+  function termItem(text) {
+    var li = document.createElement("li");
+    var name = document.createElement("span");
+    name.className = "term-line";
+    name.textContent = text;
+    li.appendChild(name);
+    return li;
+  }
+
+  function fillTermList(list, items) {
+    list.textContent = "";
+    items.forEach(function (text) {
+      var line = String(text || "").trim();
+      if (line) list.appendChild(termItem(line));
+    });
+  }
+
+  function applyTerms(data) {
+    var terms = data.terms;
+    if (!terms) return;
+    var heading = document.getElementById("notes");
+    if (heading && terms.title != null) heading.textContent = terms.title;
+    var wrap = document.querySelector(".terms");
+    if (wrap && Array.isArray(terms.groups)) {
+      var sections = Array.prototype.slice.call(wrap.querySelectorAll(":scope > section"));
+      terms.groups.forEach(function (group, index) {
+        var section = sections[index];
+        if (!section) {
+          section = document.createElement("section");
+          section.append(document.createElement("h3"), document.createElement("ul"));
+          wrap.appendChild(section);
+        }
+        var title = section.querySelector("h3");
+        if (title && group.title != null) title.textContent = group.title;
+        var list = section.querySelector("ul");
+        if (list && Array.isArray(group.items)) fillTermList(list, group.items);
+      });
+      sections.slice(terms.groups.length).forEach(function (section) { section.remove(); });
+    }
+    var foot = document.querySelector(".terms-foot");
+    if (foot && Array.isArray(terms.footnotes)) {
+      foot.textContent = "";
+      terms.footnotes.forEach(function (text) {
+        var line = String(text || "").trim();
+        if (!line) return;
+        var row = document.createElement("p");
+        var name = document.createElement("span");
+        name.className = "term-line";
+        name.textContent = line;
+        row.appendChild(name);
+        foot.appendChild(row);
+      });
+    }
+    var more = document.querySelector(".terms-more");
+    if (!more) return;
+    var moreTitle = more.querySelector("h3");
+    if (moreTitle && terms.moreTitle != null) moreTitle.textContent = terms.moreTitle;
+    var moreList = more.querySelector("ul");
+    if (moreList && Array.isArray(terms.more)) fillTermList(moreList, terms.more);
+  }
+
   function applyNotes(data) {
     var heading = document.getElementById("notes");
     if (data.notesIntro && heading) {
@@ -716,6 +777,7 @@
     applySeries(data);
     applyNotes(data);
     applyConditions(data);
+    applyTerms(data);
     document.querySelectorAll("[data-extra]").forEach(function (node) { node.remove(); });
     stampBase();
     (data.removed || []).forEach(function (id) {

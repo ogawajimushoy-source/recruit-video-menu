@@ -283,8 +283,10 @@
     #stage .series-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; }
     #stage .themes li { align-items: center; }
     #stage .theme-name { flex: 1; min-width: 0; }
-    #stage .add-theme, #stage .add-note, #stage .add-condition { margin-top: 12px; }
-    #stage .notes .text-btn, #stage .conditions .text-btn { margin-left: 8px; }
+    #stage .add-theme, #stage .add-note, #stage .add-condition, #stage .add-term { margin-top: 12px; }
+    #stage .notes .text-btn, #stage .conditions .text-btn, #stage .terms .text-btn, #stage .terms-more .text-btn, #stage .terms-foot .text-btn { margin-left: 8px; }
+    #stage .terms li, #stage .terms-more li, #stage .terms-foot p { display: flex; align-items: flex-start; gap: 4px; }
+    #stage .term-line { flex: 1; min-width: 0; }
     #stage textarea.inline-edit {
       display: block;
       width: 100%;
@@ -368,7 +370,7 @@
     <p id="token-state"></p>
   </form>
   <div id="stage"><p class="loading">料金表を読み込んでいます…</p></div>
-  <script src="menu.js?v=18"></script>
+  <script src="menu.js?v=19"></script>
   <script>
     var TOKEN_KEY = "fady-menu-token";
     var CONTENTS_API = "https://api.github.com/repos/ogawajimushoy-source/recruit-video-menu/contents/menu.json";
@@ -1284,43 +1286,46 @@
         });
       });
       var notesHeading = document.getElementById("notes");
-      var notesLead = notesHeading && notesHeading.nextElementSibling;
-      payload.notesIntro = {
-        title: notesHeading ? notesHeading.textContent.trim() : "",
-        lead: notesLead && notesLead.classList.contains("section-lead") ? notesLead.textContent.trim() : ""
-      };
-      payload.notes = [];
-      document.querySelectorAll(".terms section li").forEach(function (node) {
-        var text = node.textContent.trim();
-        if (text) payload.notes.push(text);
-      });
-      var termsFoot = document.querySelector(".terms-foot");
-      if (termsFoot) {
-        termsFoot.innerText.split("\n").forEach(function (line) {
-          var text = line.replace(/^※/, "").trim();
-          if (text) payload.notes.push(text);
+      var groups = [];
+      document.querySelectorAll(".terms section").forEach(function (section) {
+        var items = [];
+        section.querySelectorAll(".term-line").forEach(function (node) {
+          var text = node.textContent.trim();
+          if (text) items.push(text);
         });
-      }
-      document.querySelectorAll(".notes .note-name").forEach(function (node) {
-        var text = node.textContent.trim();
-        if (text) payload.notes.push(text);
+        groups.push({
+          title: section.querySelector("h3") ? section.querySelector("h3").textContent.trim() : "",
+          items: items
+        });
       });
-      var conditionsHeading = document.getElementById("conditions");
-      var conditionsLead = conditionsHeading && conditionsHeading.nextElementSibling;
+      var footnotes = [];
+      document.querySelectorAll(".terms-foot .term-line").forEach(function (node) {
+        var text = node.textContent.trim();
+        if (text) footnotes.push(text);
+      });
+      var more = [];
+      document.querySelectorAll(".terms-more .term-line").forEach(function (node) {
+        var text = node.textContent.trim();
+        if (text) more.push(text);
+      });
       var moreHeading = document.querySelector(".terms-more h3");
-      payload.conditionsIntro = {
-        title: conditionsHeading ? conditionsHeading.textContent.trim() : (moreHeading ? moreHeading.textContent.trim() : ""),
-        lead: conditionsLead && conditionsLead.classList.contains("section-lead") ? conditionsLead.textContent.trim() : ""
+      payload.terms = {
+        title: notesHeading ? notesHeading.textContent.trim() : "",
+        groups: groups,
+        footnotes: footnotes,
+        moreTitle: moreHeading ? moreHeading.textContent.trim() : "",
+        more: more
       };
-      payload.conditions = [];
-      document.querySelectorAll(".terms-more li").forEach(function (node) {
-        var text = node.textContent.trim();
-        if (text) payload.conditions.push(text);
+      payload.notesIntro = { title: payload.terms.title, lead: "" };
+      payload.notes = [];
+      groups.forEach(function (group) {
+        group.items.forEach(function (text) { payload.notes.push(text); });
       });
-      document.querySelectorAll(".conditions .condition-name").forEach(function (node) {
-        var text = node.textContent.trim();
-        if (text) payload.conditions.push(text);
+      footnotes.forEach(function (text) {
+        payload.notes.push(text.replace(/^※/, "").trim());
       });
+      payload.conditionsIntro = { title: payload.terms.moreTitle, lead: "" };
+      payload.conditions = more.slice();
       document.querySelectorAll(".aims a").forEach(function (link) {
         var id = (link.getAttribute("href") || "").replace("#", "");
         if (!id) return;
@@ -1418,7 +1423,7 @@
         input.removeEventListener("blur", onBlur);
         var value = save ? input.value.trim() : original;
         if (save && (kind === "theme" || kind === "note") && !value) {
-          var themeItem = element.closest("li");
+          var themeItem = element.closest("li") || element.closest(".terms-foot p");
           delete element.dataset.editing;
           if (themeItem) themeItem.remove();
           markDirty();
@@ -1779,6 +1784,82 @@
       host.after(add);
     }
 
+    function enhanceTerm(li) {
+      if (!li || li.dataset.ready === "1") return;
+      li.dataset.ready = "1";
+      bindEdit(li.querySelector(".term-line"), "note");
+      var up = button("text-btn move-up", "↑", function () { moveSibling(li, -1); });
+      var down = button("text-btn move-down", "↓", function () { moveSibling(li, 1); });
+      up.title = "上へ";
+      down.title = "下へ";
+      var remove = button("text-btn do-remove", "×", function () {
+        li.remove();
+        markDirty();
+      });
+      remove.title = "この項目を消す";
+      remove.setAttribute("aria-label", "この項目を消す");
+      li.append(up, down, remove);
+    }
+
+    function addTermButton(host) {
+      if (!host || (host.nextElementSibling && host.nextElementSibling.classList.contains("add-term"))) return;
+      var add = button("text-btn add-term", "＋ 項目を追加", function () {
+        var li = document.createElement("li");
+        var name = document.createElement("span");
+        name.className = "term-line";
+        name.textContent = "新しい項目";
+        li.appendChild(name);
+        host.appendChild(li);
+        enhanceTerm(li);
+        markDirty();
+      });
+      host.after(add);
+    }
+
+    function enhanceFootnote(row) {
+      if (!row || row.dataset.ready === "1") return;
+      row.dataset.ready = "1";
+      bindEdit(row.querySelector(".term-line"), "note");
+      var remove = button("text-btn do-remove", "×", function () {
+        row.remove();
+        markDirty();
+      });
+      remove.title = "この注記を消す";
+      remove.setAttribute("aria-label", "この注記を消す");
+      row.appendChild(remove);
+    }
+
+    function enhanceTerms() {
+      bindEdit(document.getElementById("notes"), "note-title");
+      document.querySelectorAll(".terms section").forEach(function (section) {
+        bindEdit(section.querySelector("h3"), "note-title");
+        section.querySelectorAll("li").forEach(enhanceTerm);
+        addTermButton(section.querySelector("ul"));
+      });
+      var foot = document.querySelector(".terms-foot");
+      if (foot) {
+        foot.querySelectorAll("p").forEach(enhanceFootnote);
+        if (!document.querySelector(".add-foot")) {
+          var addFoot = button("text-btn add-term add-foot", "＋ 注記を追加", function () {
+            var row = document.createElement("p");
+            var name = document.createElement("span");
+            name.className = "term-line";
+            name.textContent = "※新しい注記";
+            row.appendChild(name);
+            foot.appendChild(row);
+            enhanceFootnote(row);
+            markDirty();
+          });
+          foot.after(addFoot);
+        }
+      }
+      var more = document.querySelector(".terms-more");
+      if (!more) return;
+      bindEdit(more.querySelector("h3"), "note-title");
+      more.querySelectorAll("li").forEach(enhanceTerm);
+      addTermButton(more.querySelector("ul"));
+    }
+
     function enhanceNote(li) {
       if (li.dataset.ready === "1") return;
       li.dataset.ready = "1";
@@ -1894,6 +1975,7 @@
       enhanceAims();
       enhanceSeries();
       enhanceNotes();
+      enhanceTerms();
       enhanceConditions();
       eachMenuRow(function (tr) { enhanceRow(tr); });
       ensureAddButtons();
