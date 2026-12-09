@@ -1290,17 +1290,33 @@
         lead: notesLead && notesLead.classList.contains("section-lead") ? notesLead.textContent.trim() : ""
       };
       payload.notes = [];
+      document.querySelectorAll(".terms section li").forEach(function (node) {
+        var text = node.textContent.trim();
+        if (text) payload.notes.push(text);
+      });
+      var termsFoot = document.querySelector(".terms-foot");
+      if (termsFoot) {
+        termsFoot.innerText.split("\n").forEach(function (line) {
+          var text = line.replace(/^※/, "").trim();
+          if (text) payload.notes.push(text);
+        });
+      }
       document.querySelectorAll(".notes .note-name").forEach(function (node) {
         var text = node.textContent.trim();
         if (text) payload.notes.push(text);
       });
       var conditionsHeading = document.getElementById("conditions");
       var conditionsLead = conditionsHeading && conditionsHeading.nextElementSibling;
+      var moreHeading = document.querySelector(".terms-more h3");
       payload.conditionsIntro = {
-        title: conditionsHeading ? conditionsHeading.textContent.trim() : "",
+        title: conditionsHeading ? conditionsHeading.textContent.trim() : (moreHeading ? moreHeading.textContent.trim() : ""),
         lead: conditionsLead && conditionsLead.classList.contains("section-lead") ? conditionsLead.textContent.trim() : ""
       };
       payload.conditions = [];
+      document.querySelectorAll(".terms-more li").forEach(function (node) {
+        var text = node.textContent.trim();
+        if (text) payload.conditions.push(text);
+      });
       document.querySelectorAll(".conditions .condition-name").forEach(function (node) {
         var text = node.textContent.trim();
         if (text) payload.conditions.push(text);
