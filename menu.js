@@ -769,6 +769,295 @@
     });
   }
 
+  var BRIEF_DEFAULT = {
+    talkName: "対談",
+    caption: "インサートなし：インタビュー撮影のみ。インサートあり：オフィスや仕事風景などの追加撮影込み。",
+    seriesLabel: "シリーズ動画",
+    seriesNote: "インサート撮影込み・1テーマ1本（各2〜3分）",
+    notesTitle: "ご利用にあたって",
+    notes: [
+      "表示価格は税抜です。",
+      "愛知県内の通常撮影、基本編集、修正2回までを含みます。",
+      "県外撮影の交通費・宿泊費、追加撮影・特殊編集等は別途お見積もりです。"
+    ]
+  };
+
+  function briefData(data) {
+    var source = data && data.brief;
+    if (!source) {
+      return {
+        talkName: BRIEF_DEFAULT.talkName,
+        caption: BRIEF_DEFAULT.caption,
+        seriesLabel: BRIEF_DEFAULT.seriesLabel,
+        seriesNote: BRIEF_DEFAULT.seriesNote,
+        notesTitle: BRIEF_DEFAULT.notesTitle,
+        notes: BRIEF_DEFAULT.notes.slice()
+      };
+    }
+    return {
+      talkName: source.talkName != null ? source.talkName : BRIEF_DEFAULT.talkName,
+      caption: source.caption != null ? source.caption : BRIEF_DEFAULT.caption,
+      seriesLabel: source.seriesLabel != null ? source.seriesLabel : BRIEF_DEFAULT.seriesLabel,
+      seriesNote: source.seriesNote != null ? source.seriesNote : BRIEF_DEFAULT.seriesNote,
+      notesTitle: source.notesTitle != null ? source.notesTitle : BRIEF_DEFAULT.notesTitle,
+      notes: Array.isArray(source.notes) ? source.notes.slice() : BRIEF_DEFAULT.notes.slice()
+    };
+  }
+
+  function resolvedMenu(data) {
+    var removed = {};
+    (data.removed || []).forEach(function (id) { removed[id] = true; });
+    var byId = {};
+    BASE.forEach(function (item) {
+      if (removed[item.name]) return;
+      byId[item.name] = {
+        id: item.name,
+        category: item.category,
+        name: item.name,
+        description: "",
+        duration: "",
+        interview: "",
+        workplace: ""
+      };
+    });
+    var overrides = data.overrides || {};
+    Object.keys(overrides).forEach(function (id) {
+      if (!byId[id] || removed[id]) return;
+      var fields = overrides[id];
+      if (isSingle(fields)) {
+        delete byId[id].interview;
+        delete byId[id].workplace;
+      }
+      Object.keys(fields).forEach(function (key) {
+        if (fields[key] != null) byId[id][key] = fields[key];
+      });
+    });
+    (data.items || []).forEach(function (item) {
+      var id = item.id || item.name;
+      if (!id || removed[id]) return;
+      var row = {
+        id: id,
+        category: item.category,
+        name: item.name || "",
+        description: item.description || "",
+        duration: item.duration || "",
+        extra: true
+      };
+      if (isSingle(item) || item.single) {
+        row.single = item.single;
+        row.note = item.note || "";
+      } else {
+        row.interview = item.interview;
+        row.workplace = item.workplace;
+      }
+      byId[id] = row;
+    });
+    return byId;
+  }
+
+  function briefGroups(data) {
+    var byId = resolvedMenu(data);
+    var labels = {
+      representative: "代表・経営者",
+      staff: "社員・職場",
+      company: "会社・仕事"
+    };
+    var aims = data.aims || {};
+    Object.keys(labels).forEach(function (id) {
+      if (aims[id] && aims[id].label) labels[id] = aims[id].label;
+    });
+    var groups = [];
+    Object.keys(CATEGORIES).forEach(function (category) {
+      var ids = (data.order && data.order[category]) ? data.order[category].slice() : [];
+      Object.keys(byId).forEach(function (id) {
+        if (byId[id].category === category && ids.indexOf(id) === -1) ids.push(id);
+      });
+      var rows = [];
+      var talkSeen = false;
+      ids.forEach(function (id) {
+        var item = byId[id];
+        if (!item || item.category !== category) return;
+        if (TALK.indexOf(id) !== -1) {
+          if (talkSeen) return;
+          talkSeen = true;
+          var members = [];
+          TALK.forEach(function (talkId) {
+            if (byId[talkId] && byId[talkId].category === category) members.push(byId[talkId]);
+          });
+          if (!members.length) return;
+          var lead = members[0];
+          rows.push({
+            id: lead.id,
+            talk: true,
+            duration: lead.duration,
+            interview: lead.interview,
+            workplace: lead.workplace,
+            members: members.map(function (member) { return member.name; })
+          });
+          return;
+        }
+        rows.push(item);
+      });
+      if (rows.length) groups.push({ category: category, label: labels[category], rows: rows });
+    });
+    return groups;
+  }
+
+  function briefPriceCells(tr, item) {
+    if (isSingle(item) || item.single) {
+      var single = document.createElement("td");
+      single.className = "price";
+      single.colSpan = 2;
+      single.dataset.price = "single";
+      tr.appendChild(single);
+      writePrices(tr, { single: item.single, note: item.note || "（一律）" });
+      var cell = tr.querySelector("td.price");
+      if (cell) cell.dataset.price = "single";
+      return;
+    }
+    var off = document.createElement("td");
+    off.className = "price";
+    off.dataset.price = "off";
+    var on = document.createElement("td");
+    on.className = "price";
+    on.dataset.price = "on";
+    tr.append(off, on);
+    writePrices(tr, { interview: item.interview, workplace: item.workplace });
+    var cells = tr.querySelectorAll("td.price");
+    if (cells[0]) cells[0].dataset.price = "off";
+    if (cells[1]) cells[1].dataset.price = "on";
+  }
+
+  function fillBriefSeries(data, brief) {
+    var series = Array.isArray(data.series) ? data.series : [];
+    var label = document.querySelector(".brief-series-label");
+    if (label) label.textContent = brief.seriesLabel;
+    var names = document.querySelector(".brief-series-names");
+    if (names) {
+      names.textContent = "";
+      series.forEach(function (item, index) {
+        if (index) {
+          var slash = document.createElement("span");
+          slash.className = "brief-slash";
+          slash.textContent = "／";
+          names.appendChild(slash);
+        }
+        var span = document.createElement("span");
+        span.className = "brief-series-title";
+        span.dataset.index = String(index);
+        span.textContent = item.title || "";
+        names.appendChild(span);
+      });
+    }
+    var prices = document.querySelector(".brief-series-prices");
+    var first = series[0] || {};
+    if (prices) {
+      prices.textContent = "";
+      var single = document.createElement("span");
+      single.className = "plan-single";
+      single.textContent = first.single || "1本のみ 20万円／本";
+      var bar = document.createElement("span");
+      bar.className = "brief-slash";
+      bar.textContent = "｜";
+      var multi = document.createElement("span");
+      multi.className = "plan-multi";
+      var badge = document.createElement("span");
+      badge.className = "plan-badge";
+      badge.textContent = first.badge || "2本以上で";
+      var amount = document.createElement("span");
+      amount.className = "plan-amount";
+      amount.textContent = first.price || "15万円";
+      var unit = document.createElement("span");
+      unit.className = "plan-unit";
+      unit.textContent = first.unit != null ? first.unit : "／本";
+      multi.append(badge, document.createTextNode(" "), amount, unit);
+      prices.append(single, bar, multi);
+      markYen(single);
+      markYen(amount);
+    }
+    var note = document.querySelector(".brief-series-note");
+    if (note) note.textContent = brief.seriesNote;
+  }
+
+  function fillBriefNotes(brief) {
+    var title = document.getElementById("brief-notes-title");
+    if (title) title.textContent = brief.notesTitle;
+    var list = document.querySelector(".brief-list");
+    if (!list) return;
+    list.textContent = "";
+    (brief.notes || []).forEach(function (text) {
+      var line = String(text || "").trim();
+      if (!line) return;
+      var li = document.createElement("li");
+      var name = document.createElement("span");
+      name.className = "brief-line";
+      name.textContent = line;
+      li.appendChild(name);
+      list.appendChild(li);
+    });
+  }
+
+  function applyBrief(data) {
+    data = data || {};
+    var brief = briefData(data);
+    applyPage(data.page);
+    var caption = document.querySelector(".brief-caption");
+    if (caption) caption.textContent = brief.caption;
+    var body = document.getElementById("brief-menu");
+    if (body) {
+      body.textContent = "";
+      briefGroups(data).forEach(function (group) {
+        group.rows.forEach(function (item, index) {
+          var tr = document.createElement("tr");
+          tr.dataset.id = item.id;
+          if (item.extra) tr.dataset.extra = "1";
+          if (item.talk) tr.dataset.briefTalk = "1";
+          if (index === 0) {
+            var groupCell = document.createElement("th");
+            groupCell.className = "group";
+            groupCell.scope = "rowgroup";
+            groupCell.rowSpan = group.rows.length;
+            var groupName = document.createElement("span");
+            groupName.className = "group-name";
+            groupName.dataset.aim = group.category;
+            var label = group.label || "";
+            var splitAt = label.indexOf("・");
+            if (splitAt > 0 && splitAt < label.length - 1) {
+              groupName.append(document.createTextNode(label.slice(0, splitAt + 1)));
+              groupName.append(document.createElement("br"));
+              groupName.append(document.createTextNode(label.slice(splitAt + 1)));
+            } else {
+              groupName.textContent = label;
+            }
+            groupCell.appendChild(groupName);
+            tr.appendChild(groupCell);
+          }
+          var th = document.createElement("th");
+          th.scope = "row";
+          var name = document.createElement("span");
+          name.className = "name";
+          name.textContent = item.talk ? brief.talkName : item.name;
+          th.appendChild(name);
+          if (item.talk && item.members && item.members.length) {
+            var desc = document.createElement("span");
+            desc.className = "desc";
+            desc.textContent = item.members.join("・");
+            th.appendChild(desc);
+          }
+          var duration = document.createElement("td");
+          duration.className = "duration";
+          duration.textContent = item.duration || "";
+          tr.append(th, duration);
+          briefPriceCells(tr, item);
+          body.appendChild(tr);
+        });
+      });
+    }
+    fillBriefSeries(data, brief);
+    fillBriefNotes(brief);
+    decoratePrices();
+  }
+
   function apply(data) {
     data = data || {};
     applyPage(data.page);
@@ -809,7 +1098,10 @@
         if (!response.ok) throw new Error("missing");
         return response.json();
       })
-      .then(apply)
+      .then(function (data) {
+        if (document.getElementById("brief-menu")) applyBrief(data);
+        else apply(data);
+      })
       .catch(function () { decoratePrices(); });
   }
 
@@ -822,6 +1114,7 @@
     markYen: markYen,
     normalizeVideos: normalizeVideos,
     apply: apply,
+    applyBrief: applyBrief,
     placeGroups: placeGroups,
     addItem: appendItem,
     seriesArticle: seriesArticle,

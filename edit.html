@@ -40,6 +40,23 @@
     }
     .bar p { margin: 0; font-size: 14px; letter-spacing: 0.04em; }
     .bar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .view-switch { display: flex; padding: 2px; background: rgba(255, 255, 255, 0.14); border-radius: 8px; }
+    .view-switch button {
+      border: 0;
+      background: transparent;
+      color: #f7f4ee;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .view-switch button.on { background: #fffcf8; color: var(--green); font-weight: 700; }
+    .view-hint {
+      width: min(1040px, 100%);
+      margin: 0 auto;
+      padding: 14px 28px 0;
+      color: #3a3834;
+      font-size: 13px;
+    }
+    .view-hint:empty { display: none; }
     .bar a { color: #f7f4ee; font-size: 14px; }
     .bar button, .token-panel button {
       padding: 8px 14px;
@@ -120,6 +137,7 @@
     body.editing .site-head { position: static; width: auto; margin-left: 0; margin-right: 0; padding: 12px 0 16px; }
     body.editing .hero,
     body.editing #staff { box-shadow: none; }
+    body.editing .hero::before { left: 0; width: 100%; transform: none; }
     body.editing .page-top { display: none; }
     body.editing .table-wrap { display: block; overflow-x: auto; }
     body.editing .speak-hint,
@@ -127,7 +145,7 @@
     body.editing .block-photo { display: none; }
     body.editing .block-split { display: block; }
     body.editing .menu-block { scroll-margin-top: 72px; }
-    body.editing .table-wrap table { min-width: 920px; }
+    body.editing .menu-block .table-wrap table { min-width: 920px; }
     body.editing col.samples { width: 14rem; }
     body.editing td.samples { text-align: left; vertical-align: top; }
     body.editing td.samples .video-list { margin-top: 0; }
@@ -284,7 +302,9 @@
     #stage .series-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; }
     #stage .themes li { align-items: center; }
     #stage .theme-name { flex: 1; min-width: 0; }
-    #stage .add-theme, #stage .add-note, #stage .add-condition, #stage .add-term { margin-top: 12px; }
+    #stage .add-theme, #stage .add-note, #stage .add-condition, #stage .add-term, #stage .add-brief { margin-top: 12px; }
+    #stage .brief-list li { display: flex; align-items: flex-start; gap: 4px; font-size: 14px; line-height: 1.7; }
+    #stage .brief-line { flex: 1; min-width: 0; }
     #stage .terms,
     #stage .terms-more ul { display: block; }
     #stage .terms section { margin-top: 22px; }
@@ -355,8 +375,12 @@
   <header class="bar">
     <p>料金表を直接編集</p>
     <div class="bar-actions">
+      <div class="view-switch" role="tablist" aria-label="編集する画面">
+        <button id="view-full" class="on" type="button" aria-pressed="true">詳しい料金表</button>
+        <button id="view-brief" type="button" aria-pressed="false">営業用</button>
+      </div>
       <button id="token-toggle" class="quiet" type="button">保存の設定</button>
-      <a href="./" target="_blank" rel="noopener noreferrer">公開中の料金表</a>
+      <a id="open-public" href="./" target="_blank" rel="noopener noreferrer">公開中の料金表</a>
       <button id="editor-publish" class="go" type="button">公開する</button>
     </div>
     <p id="editor-status" class="bar-note" role="status"></p>
@@ -379,8 +403,9 @@
     <button id="forget" class="quiet" type="button">保存したトークンを消す</button>
     <p id="token-state"></p>
   </form>
+  <p id="view-hint" class="view-hint"></p>
   <div id="stage"><p class="loading">料金表を読み込んでいます…</p></div>
-  <script src="menu.js?v=19"></script>
+  <script src="menu.js?v=20"></script>
   <script>
     var TOKEN_KEY = "fady-menu-token";
     var CONTENTS_API = "https://api.github.com/repos/ogawajimushoy-source/recruit-video-menu/contents/menu.json";
@@ -389,6 +414,10 @@
     var tracked = {};
     var savedRaw = "";
     var publishing = false;
+    var sourceData = null;
+    var view = "full";
+    var indexHtml = "";
+    var sheetHtml = "";
 
     function el(tag, className, text) {
       var node = document.createElement(tag);
@@ -441,8 +470,12 @@
       return "";
     }
 
+    function currentPayload() {
+      return view === "brief" ? collectBrief() : collect();
+    }
+
     function rawSnapshot() {
-      return JSON.stringify(collect());
+      return JSON.stringify(currentPayload());
     }
 
     function markDirty() {
@@ -505,7 +538,7 @@
 
     function buildPayload() {
       commitOpen();
-      return collect();
+      return currentPayload();
     }
 
     function videoSlot(value, onInput) {
@@ -916,8 +949,23 @@
       return btoa(bin);
     }
 
+    function validateBrief() {
+      var names = [];
+      var message = "";
+      document.querySelectorAll("#brief-menu tr[data-id]").forEach(function (tr) {
+        if (message) return;
+        var fields = readRow(tr);
+        if (!fields.name) message = "動画の名前を入力してください。";
+        else if (names.indexOf(fields.name) !== -1) message = "同じ名前の動画がすでにあります。";
+        else if (!fields.duration) message = fields.name + "の尺を入力してください。";
+        else names.push(fields.name);
+      });
+      return message;
+    }
+
     function validateAll() {
       commitOpen();
+      if (view === "brief") return validateBrief();
       var names = [];
       var message = "";
       eachMenuRow(function (tr) {
@@ -972,6 +1020,23 @@
       document.getElementById("editor-token").value = "";
       document.getElementById("token-state").textContent = "トークンを消しました。";
     });
+
+    function showPublished(message, isError) {
+      var result = document.getElementById("publish-result");
+      result.hidden = false;
+      result.className = isError ? "bar-result error" : "bar-result";
+      result.textContent = message;
+      var stamp = Date.now();
+      [["./?t=" + stamp, "詳しい料金表"], ["./sheet.html?t=" + stamp, "営業用"]].forEach(function (pair) {
+        result.append(document.createTextNode(" "));
+        var link = document.createElement("a");
+        link.href = pair[0];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = pair[1];
+        result.append(link);
+      });
+    }
 
     function showResult(message, isError, linkHref) {
       var result = document.getElementById("publish-result");
@@ -1089,13 +1154,12 @@
           return waitUntilLive(expected);
         })
         .then(function (live) {
-          var href = "./?t=" + Date.now();
           if (live) {
             setStatus("料金表に反映されました。", false);
-            showResult("料金表に反映されました。", false, href);
+            showPublished("料金表に反映されました。", false);
           } else {
             setStatus("保存はできました。反映の確認がタイムアウトしました。", true);
-            showResult("保存はできています。料金表を開き直してください。", true, href);
+            showPublished("保存はできています。料金表を開き直してください。", true);
           }
         })
         .catch(function (error) {
@@ -1168,6 +1232,7 @@
       var fresh = document.createElement("td");
       fresh.className = "price";
       fresh.colSpan = 2;
+      fresh.dataset.price = "single";
       var shown = MenuKit.showPrice(amount);
       if (shown.kind !== "price") {
         fresh.classList.add(shown.kind === "quote" ? "is-quote" : "na");
@@ -1381,6 +1446,121 @@
         }
         if (videos.length || tracked[id]) payload.videos[id] = videos;
       });
+      if (sourceData && sourceData.brief) payload.brief = JSON.parse(JSON.stringify(sourceData.brief));
+      return payload;
+    }
+
+    function collectBrief() {
+      var payload = JSON.parse(JSON.stringify(sourceData || {}));
+      var pageTitle = document.getElementById("page-title");
+      var pageLead = document.querySelector("p.lead");
+      var pageCompany = document.querySelector("p.company");
+      payload.page = {
+        company: pageCompany ? pageCompany.textContent.trim() : "",
+        kicker: document.querySelector(".kicker") ? document.querySelector(".kicker").textContent.trim() : "",
+        title: pageTitle ? pageTitle.textContent.trim() : "",
+        promise: document.querySelector(".promise") ? document.querySelector(".promise").textContent.trim() : "",
+        lead: pageLead ? pageLead.textContent.trim() : ""
+      };
+      if (!payload.aims) payload.aims = {};
+      document.querySelectorAll(".group-name").forEach(function (node) {
+        var id = node.dataset.aim;
+        if (!id) return;
+        if (!payload.aims[id]) payload.aims[id] = { label: "", title: "", examples: "" };
+        payload.aims[id].label = node.textContent.trim();
+      });
+      document.querySelectorAll("#brief-menu tr[data-id]").forEach(function (tr) {
+        var id = tr.dataset.id;
+        var fields = readRow(tr);
+        if (tr.dataset.briefTalk === "1") {
+          ["代表×社員 対談", "社員×社員 対談", "座談会（3〜4名）"].forEach(function (talkId) {
+            if (!payload.overrides || !payload.overrides[talkId]) return;
+            payload.overrides[talkId].duration = fields.duration;
+            payload.overrides[talkId].interview = priceValue(fields.interview);
+            payload.overrides[talkId].workplace = priceValue(fields.workplace);
+            delete payload.overrides[talkId].single;
+            delete payload.overrides[talkId].note;
+          });
+          return;
+        }
+        if (fields.single != null) {
+          fields.single = priceValue(fields.single);
+          if (MenuKit.showPrice(fields.single).kind !== "price") delete fields.note;
+          else if (!fields.note) fields.note = "（一律）";
+        } else {
+          fields.interview = priceValue(fields.interview);
+          fields.workplace = priceValue(fields.workplace);
+        }
+        if (tr.dataset.extra === "1") {
+          var item = null;
+          (payload.items || []).forEach(function (candidate) {
+            if ((candidate.id || candidate.name) === id) item = candidate;
+          });
+          if (!item) return;
+          item.name = fields.name;
+          item.duration = fields.duration;
+          if (fields.single != null) {
+            item.single = fields.single;
+            if (fields.note) item.note = fields.note;
+            delete item.interview;
+            delete item.workplace;
+          } else {
+            item.interview = fields.interview;
+            item.workplace = fields.workplace;
+            delete item.single;
+            delete item.note;
+          }
+          return;
+        }
+        if (!payload.overrides) payload.overrides = {};
+        var prev = payload.overrides[id] || {};
+        var next = {
+          name: fields.name,
+          description: prev.description || "",
+          duration: fields.duration
+        };
+        if (fields.single != null) {
+          next.single = fields.single;
+          if (fields.note) next.note = fields.note;
+        } else {
+          next.interview = fields.interview;
+          next.workplace = fields.workplace;
+        }
+        payload.overrides[id] = next;
+      });
+      document.querySelectorAll(".brief-series-title").forEach(function (node) {
+        var index = Number(node.dataset.index);
+        if (payload.series && payload.series[index]) payload.series[index].title = node.textContent.trim();
+      });
+      var single = document.querySelector(".brief-series-prices .plan-single");
+      var badge = document.querySelector(".plan-badge");
+      var amount = document.querySelector(".plan-amount");
+      var unit = document.querySelector(".plan-unit");
+      (payload.series || []).forEach(function (item) {
+        if (single) item.single = single.textContent.trim();
+        if (badge) item.badge = badge.textContent.trim();
+        if (amount) item.price = amount.textContent.trim();
+        if (unit) item.unit = unit.textContent.trim();
+      });
+      var notes = [];
+      document.querySelectorAll(".brief-list .brief-line").forEach(function (node) {
+        var text = node.textContent.trim();
+        if (text) notes.push(text);
+      });
+      var notesTitle = document.getElementById("brief-notes-title");
+      var caption = document.querySelector(".brief-caption");
+      var seriesLabel = document.querySelector(".brief-series-label");
+      var seriesNote = document.querySelector(".brief-series-note");
+      var talk = document.querySelector("#brief-menu tr[data-brief-talk='1'] .name");
+      var previous = payload.brief || {};
+      payload.brief = {
+        talkName: talk ? talk.textContent.trim() : (previous.talkName || "対談"),
+        caption: caption ? caption.textContent.trim() : (previous.caption || ""),
+        seriesLabel: seriesLabel ? seriesLabel.textContent.trim() : (previous.seriesLabel || ""),
+        seriesNote: seriesNote ? seriesNote.textContent.trim() : (previous.seriesNote || ""),
+        notesTitle: notesTitle ? notesTitle.textContent.trim() : (previous.notesTitle || ""),
+        notes: notes
+      };
       return payload;
     }
 
@@ -1961,7 +2141,71 @@
       host.after(add);
     }
 
-    function start(html, data) {
+    function enhanceBriefNote(li) {
+      if (li.dataset.ready === "1") return;
+      li.dataset.ready = "1";
+      bindEdit(li.querySelector(".brief-line"), "note");
+      var up = button("text-btn move-up", "↑", function () { moveSibling(li, -1); });
+      var down = button("text-btn move-down", "↓", function () { moveSibling(li, 1); });
+      up.title = "上へ";
+      down.title = "下へ";
+      var remove = button("text-btn do-remove", "×", function () {
+        li.remove();
+        markDirty();
+      });
+      remove.title = "この項目を消す";
+      remove.setAttribute("aria-label", "この項目を消す");
+      li.append(up, down, remove);
+    }
+
+    function enhanceBriefRow(tr) {
+      if (tr.dataset.ready === "1") return;
+      tr.dataset.ready = "1";
+      bindEdit(tr.querySelector(".name"), "name");
+      bindEdit(tr.querySelector("td.duration"), "duration");
+      Array.prototype.forEach.call(tr.children, function (child) {
+        if (!child.classList.contains("price")) return;
+        var amount = child.querySelector(".amount");
+        if (!amount && child.querySelector(".unit")) {
+          var note = child.querySelector(".unit").textContent;
+          var value = child.textContent.replace(note, "").trim();
+          paintSingle(child, value, note);
+          return;
+        }
+        bindEdit(amount || child, "price");
+      });
+    }
+
+    function enhanceBrief() {
+      document.querySelectorAll("#brief-menu tr[data-id]").forEach(enhanceBriefRow);
+      document.querySelectorAll(".group-name").forEach(function (node) { bindEdit(node, "aim"); });
+      bindEdit(document.querySelector(".brief-caption"), "desc");
+      bindEdit(document.querySelector(".brief-series-label"), "desc");
+      bindEdit(document.querySelector(".brief-series-note"), "desc");
+      document.querySelectorAll(".brief-series-title").forEach(function (node) { bindEdit(node, "series-title"); });
+      bindEdit(document.querySelector(".plan-single"), "desc");
+      bindEdit(document.querySelector(".plan-badge"), "desc");
+      bindEdit(document.querySelector(".plan-amount"), "price");
+      bindEdit(document.querySelector(".plan-unit"), "desc");
+      bindEdit(document.getElementById("brief-notes-title"), "note-title");
+      document.querySelectorAll(".brief-list li").forEach(enhanceBriefNote);
+      var host = document.querySelector(".brief-list");
+      if (!host || document.querySelector(".add-brief")) return;
+      var add = button("text-btn add-brief", "＋ 項目を追加", function () {
+        var li = document.createElement("li");
+        var name = document.createElement("span");
+        name.className = "brief-line";
+        name.textContent = "新しい項目";
+        li.appendChild(name);
+        host.appendChild(li);
+        enhanceBriefNote(li);
+        markDirty();
+      });
+      host.after(add);
+    }
+
+    function mount(data, initial) {
+      var html = view === "brief" ? sheetHtml : indexHtml;
       var style = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || "";
       var main = (html.match(/<main class="sheet">[\s\S]*?<\/main>/) || [])[0] || "";
       var stage = document.getElementById("stage");
@@ -1969,9 +2213,14 @@
         stage.textContent = "料金表の読み込みに失敗しました。";
         return;
       }
-      var previewStyle = document.createElement("style");
+      var previewStyle = document.getElementById("preview-style");
+      if (!previewStyle) {
+        previewStyle = document.createElement("style");
+        previewStyle.id = "preview-style";
+        document.head.appendChild(previewStyle);
+      }
       previewStyle.textContent = style;
-      document.head.append(previewStyle, document.getElementById("overrides"));
+      document.head.appendChild(document.getElementById("overrides"));
       stage.innerHTML = main;
       removed = {};
       (data.removed || []).forEach(function (id) { removed[id] = true; });
@@ -1979,27 +2228,67 @@
         tracked[name] = true;
         state.videos[name] = data.videos[name] || "";
       });
-      MenuKit.apply(data);
-      enhancePage();
-      enhanceMenuIntro();
-      enhanceAims();
-      enhanceSeries();
-      enhanceNotes();
-      enhanceTerms();
-      enhanceConditions();
-      eachMenuRow(function (tr) { enhanceRow(tr); });
-      ensureAddButtons();
-      savedRaw = rawSnapshot();
+      if (view === "brief") {
+        MenuKit.applyBrief(data);
+        enhancePage();
+        enhanceBrief();
+      } else {
+        MenuKit.apply(data);
+        enhancePage();
+        enhanceMenuIntro();
+        enhanceAims();
+        enhanceSeries();
+        enhanceNotes();
+        enhanceTerms();
+        enhanceConditions();
+        eachMenuRow(function (tr) { enhanceRow(tr); });
+        ensureAddButtons();
+      }
+      if (initial) savedRaw = rawSnapshot();
       markDirty();
     }
 
+    function syncViewChrome() {
+      var fullBtn = document.getElementById("view-full");
+      var briefBtn = document.getElementById("view-brief");
+      fullBtn.classList.toggle("on", view === "full");
+      briefBtn.classList.toggle("on", view === "brief");
+      fullBtn.setAttribute("aria-pressed", view === "full" ? "true" : "false");
+      briefBtn.setAttribute("aria-pressed", view === "brief" ? "true" : "false");
+      var open = document.getElementById("open-public");
+      open.href = view === "brief" ? "./sheet.html" : "./";
+      open.textContent = view === "brief" ? "公開中の営業用" : "公開中の料金表";
+      document.getElementById("view-hint").textContent = view === "brief"
+        ? "営業用の1枚です。文字と料金はダブルクリックで直せます。動画の追加や参考動画は、詳しい料金表で編集します。"
+        : "";
+    }
+
+    function showView(next) {
+      if (next === view) return;
+      commitOpen();
+      var clean = rawSnapshot() === savedRaw;
+      if (document.querySelector("#stage main")) sourceData = currentPayload();
+      view = next;
+      mount(sourceData, false);
+      if (clean) savedRaw = rawSnapshot();
+      markDirty();
+      syncViewChrome();
+    }
+
+    document.getElementById("view-full").addEventListener("click", function () { showView("full"); });
+    document.getElementById("view-brief").addEventListener("click", function () { showView("brief"); });
+
     Promise.all([
       fetch("index.html?t=" + Date.now(), { cache: "no-store" }).then(function (response) { return response.text(); }),
+      fetch("sheet.html?t=" + Date.now(), { cache: "no-store" }).then(function (response) { return response.text(); }),
       fetch("menu.json?t=" + Date.now(), { cache: "no-store" }).then(function (response) {
         return response.ok ? response.json() : { videos: {}, items: [] };
       })
-    ]).then(function (pair) {
-      start(pair[0], pair[1]);
+    ]).then(function (trio) {
+      indexHtml = trio[0];
+      sheetHtml = trio[1];
+      sourceData = trio[2];
+      mount(sourceData, true);
     }).catch(function () {
       document.getElementById("stage").textContent = "料金表の読み込みに失敗しました。";
     });

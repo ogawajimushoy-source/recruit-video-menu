@@ -22,7 +22,7 @@
       --pill-ink: #2a5344;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .aims a { transition: none; }
@@ -78,11 +78,23 @@
       letter-spacing: 0.22em;
     }
     .hero {
+      position: relative;
+      isolation: isolate;
       margin: 0 0 40px;
       padding: 52px 0 40px;
       background: #f3f1ec;
-      box-shadow: 50vw 0 0 0 #f3f1ec;
       text-align: left;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 100vw;
+      transform: translateX(-50%);
+      background: #f3f1ec;
     }
     .hero-line {
       display: flex;
@@ -927,6 +939,7 @@
       <a href="#company">会社</a>
       <a href="#series">シリーズ</a>
       <a href="#notes">ご案内</a>
+      <a href="sheet.html">簡易版</a>
     </nav>
   </header>
   <main class="sheet">

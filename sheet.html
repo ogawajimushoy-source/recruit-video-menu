@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>採用動画 料金プラン | 株式会社ファディー</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #ffffff;
+      --ink: #3a3a3a;
+      --muted: #8d8d8d;
+      --green: #1b4a3a;
+      --line: #e6e2da;
+      --head: #f3f1ec;
+    }
+    * { box-sizing: border-box; }
+    html { overflow-x: clip; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Zen Kaku Gothic New", "Yu Gothic", "Yu Gothic UI", "Meiryo", sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: clip;
+    }
+    a { color: inherit; }
+    .sheet {
+      width: min(880px, 100%);
+      margin: 0 auto;
+      padding: 0 28px 72px;
+    }
+    .site-head {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px 28px;
+      padding: 16px max(28px, calc(50vw - 440px));
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid #eceae6;
+    }
+    .brand {
+      margin: 0;
+      padding: 10px 12px;
+      border: 1px solid #d5d0c6;
+      color: var(--ink);
+      font-family: "Shippori Mincho", "Yu Mincho", serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      line-height: 1.4;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .page-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 22px; margin: 0; }
+    .page-nav a {
+      color: #3f3f3f;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-decoration: none;
+    }
+    .page-nav a:hover { color: #111; }
+    .hero {
+      position: relative;
+      isolation: isolate;
+      margin: 0 0 28px;
+      padding: 48px 0 36px;
+      background: #f3f1ec;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 100vw;
+      transform: translateX(-50%);
+      background: #f3f1ec;
+    }
+    .kicker {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Shippori Mincho", "Yu Mincho", serif;
+      font-size: 40px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      line-height: 1.25;
+    }
+    .promise {
+      margin: 10px 0 0;
+      color: #6f6c66;
+      font-family: "Shippori Mincho", "Yu Mincho", serif;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+    .lead {
+      margin: 14px 0 0;
+      max-width: 40em;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.9;
+    }
+    .table-wrap { overflow: visible; }
+    table.brief {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+    }
+    table.brief th,
+    table.brief td {
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    table.brief thead th {
+      background: var(--head);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+    table.brief thead th:first-child { text-align: left; padding-left: 16px; }
+    table.brief .group {
+      width: 5.6em;
+      background: var(--head);
+      text-align: center;
+      font-family: "Shippori Mincho", "Yu Mincho", serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      line-height: 1.55;
+    }
+    table.brief tbody th { text-align: left; font-weight: 500; }
+    table.brief .name { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0.02em; }
+    table.brief .desc {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1.6;
+    }
+    table.brief td.duration {
+      color: #4a4a4a;
+      font-size: 13px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    table.brief td.price {
+      font-family: "Shippori Mincho", "Yu Mincho", serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .yen-unit { font-size: 0.72em; font-weight: 500; letter-spacing: 0; }
+    .unit { margin-left: 4px; font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .na { color: #8a847c; font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif; font-size: 13px; font-weight: 500; }
+    .status { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; }
+    .status-off { color: #8a847c; }
+    .status-quote { color: var(--ink); border-bottom: 1px solid #b7b1a6; }
+    .brief-caption {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      text-align: center;
+    }
+    .brief-series {
+      margin-top: 28px;
+      padding: 22px 26px 20px;
+      background: #f7f5f1;
+      border: 1px solid var(--line);
+    }
+    .brief-series-label {
+      display: inline-block;
+      margin: 0 0 12px;
+      padding: 3px 12px;
+      background: var(--green);
+      color: #f7f4ee;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+    }
+    .brief-series-names {
+      margin: 0;
+      font-family: "Shippori Mincho", "Yu Mincho", serif;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      line-height: 1.5;
+    }
+    .brief-slash { margin: 0 0.35em; color: #b7b2aa; font-weight: 400; }
+    .brief-series-prices {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 16px;
+      margin: 12px 0 0;
+      font-family: "Shippori Mincho", "Yu Mincho", serif;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+    .plan-amount { font-size: 28px; font-weight: 600; letter-spacing: 0.02em; }
+    .plan-badge { font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; }
+    .plan-unit { font-size: 14px; font-weight: 500; }
+    .brief-series-note {
+      margin: 8px 0 0;
+      color: #6f6c66;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .brief-notes { margin-top: 32px; }
+    .brief-notes h2 {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0 0 12px;
+      font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+    }
+    .brief-notes h2::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #d9d3c8;
+    }
+    #brief-notes-title {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--green);
+      color: #f7f4ee;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+    }
+    .brief-list { margin: 0; padding: 0 0 0 1.2em; color: #4a4a4a; font-size: 12px; line-height: 1.9; }
+    .brief-list li { margin: 2px 0; }
+    .brief-foot {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 36px 0 0;
+      color: var(--ink);
+      font-family: "Shippori Mincho", "Yu Mincho", serif;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+    }
+    .brief-foot::before, .brief-foot::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #d9d3c8;
+    }
+    @media (max-width: 700px) {
+      .sheet { padding: 0 18px 56px; }
+      .site-head { position: static; padding: 16px 18px; }
+      h1 { font-size: 30px; letter-spacing: 0.06em; }
+      .promise { font-size: 16px; }
+      .table-wrap { overflow: visible; }
+      table.brief, table.brief tbody, table.brief tr, table.brief th, table.brief td { display: block; width: auto; }
+      table.brief { border: 0; }
+      table.brief thead { display: none; }
+      table.brief tr { padding: 2px 0 12px; border-bottom: 1px solid var(--line); }
+      table.brief th, table.brief td { border: 0; padding: 3px 0; }
+      table.brief .group {
+        width: auto;
+        margin-top: 16px;
+        padding-top: 8px;
+        background: transparent;
+        text-align: left;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        color: #6f6c66;
+      }
+      table.brief td.duration,
+      table.brief td.price { text-align: left; white-space: normal; }
+      table.brief td.duration::before,
+      table.brief td.price::before {
+        display: block;
+        margin-bottom: 1px;
+        color: var(--muted);
+        font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+      table.brief td.duration::before { content: "尺の目安"; }
+      table.brief td[data-price="off"]::before { content: "インサートなし"; }
+      table.brief td[data-price="on"]::before { content: "インサートあり"; }
+      table.brief td[data-price="single"]::before { content: "料金"; }
+      table.brief td.price { font-size: 20px; }
+      .brief-series { padding: 18px 16px; }
+      .brief-series-names { font-size: 18px; }
+      .plan-amount { font-size: 24px; }
+      .brief-caption { text-align: left; }
+    }
+    @media print {
+      .site-head { display: none; }
+      .hero::before { left: 0; width: 100%; transform: none; }
+      .sheet { width: auto; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-head">
+    <a class="company brand" href="./">株式会社ファディー</a>
+    <nav class="page-nav" aria-label="ページ">
+      <a href="./">詳しい料金表</a>
+    </nav>
+  </header>
+  <main class="sheet">
+    <div class="hero">
+      <p class="kicker">RECRUIT VIDEO PRODUCTION</p>
+      <h1 id="page-title">採用動画 料金プラン</h1>
+      <p class="promise">会社の魅力を、伝わる映像に。</p>
+      <p class="lead">企業の想いや働く人の姿、仕事の魅力を伝える採用動画をご提案します。</p>
+    </div>
+    <div class="table-wrap">
+      <table class="brief">
+        <thead>
+          <tr>
+            <th colspan="2">動画メニュー</th>
+            <th>尺の目安</th>
+            <th>インサートなし</th>
+            <th>インサートあり</th>
+          </tr>
+        </thead>
+        <tbody id="brief-menu"></tbody>
+      </table>
+    </div>
+    <p class="brief-caption"></p>
+    <section class="brief-series" id="brief-series">
+      <p class="brief-series-label">シリーズ動画</p>
+      <h2 class="brief-series-names"></h2>
+      <p class="brief-series-prices"></p>
+      <p class="brief-series-note"></p>
+    </section>
+    <section class="brief-notes">
+      <h2><span id="brief-notes-title">ご利用にあたって</span></h2>
+      <ul class="brief-list"></ul>
+    </section>
+    <p class="company brief-foot">株式会社ファディー</p>
+  </main>
+  <script>
+    (function () {
+      var script = document.createElement("script");
+      script.src = "menu.js?t=" + Date.now();
+      script.onload = function () {
+        if (window.MenuKit) MenuKit.load();
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>
