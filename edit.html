@@ -405,7 +405,7 @@
   </form>
   <p id="view-hint" class="view-hint"></p>
   <div id="stage"><p class="loading">料金表を読み込んでいます…</p></div>
-  <script src="menu.js?v=22"></script>
+  <script src="menu.js?v=23"></script>
   <script>
     var TOKEN_KEY = "fady-menu-token";
     var CONTENTS_API = "https://api.github.com/repos/ogawajimushoy-source/recruit-video-menu/contents/menu.json";
@@ -1423,6 +1423,19 @@
         } else {
           fields.interview = priceValue(fields.interview);
           fields.workplace = priceValue(fields.workplace);
+        }
+        var keptCell = tr.querySelector("td.price[data-kept]");
+        if (keptCell && fields.single != null) {
+          var keptAmount = fields.single;
+          if (keptCell.dataset.kept === "workplace") {
+            fields.interview = "提供対象外";
+            fields.workplace = keptAmount;
+          } else {
+            fields.interview = keptAmount;
+            fields.workplace = "提供対象外";
+          }
+          delete fields.single;
+          delete fields.note;
         }
         if (tr.dataset.extra === "1") {
           var item = {

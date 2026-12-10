@@ -186,14 +186,21 @@
       text-align: right;
     }
     .brief-series {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 36px;
+      align-items: center;
       margin-top: 28px;
-      padding: 22px 26px 20px;
+      padding: 22px 28px 20px;
       background: #f7f5f1;
       border: 1px solid var(--line);
     }
     .brief-series-label {
+      grid-column: 1;
+      grid-row: 1;
       display: inline-block;
-      margin: 0 0 12px;
+      justify-self: start;
+      margin: 0 0 10px;
       padding: 3px 12px;
       background: var(--green);
       color: #f7f4ee;
@@ -203,6 +210,8 @@
       letter-spacing: 0.12em;
     }
     .brief-series-names {
+      grid-column: 1;
+      grid-row: 2;
       margin: 0;
       font-family: "Shippori Mincho", "Yu Mincho", serif;
       font-size: 22px;
@@ -210,22 +219,30 @@
       letter-spacing: 0.06em;
       line-height: 1.5;
     }
+    .brief-series-title { white-space: nowrap; }
     .brief-slash { margin: 0 0.35em; color: #b7b2aa; font-weight: 400; }
     .brief-series-prices {
+      grid-column: 2;
+      grid-row: 1 / span 3;
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px 16px;
-      margin: 12px 0 0;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      margin: 0;
+      text-align: right;
       font-family: "Shippori Mincho", "Yu Mincho", serif;
-      font-size: 18px;
       letter-spacing: 0.04em;
     }
-    .plan-amount { font-size: 28px; font-weight: 600; letter-spacing: 0.02em; }
-    .plan-badge { font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; }
-    .plan-unit { font-size: 14px; font-weight: 500; }
+    .plan-multi { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+    .plan-figure { display: flex; align-items: baseline; line-height: 1; }
+    .plan-amount { font-size: 44px; font-weight: 600; letter-spacing: 0.02em; }
+    .plan-badge { font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; color: var(--green); }
+    .plan-unit { font-size: 16px; font-weight: 500; }
+    .plan-single { color: #8a847c; font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; }
     .brief-series-note {
-      margin: 8px 0 0;
+      grid-column: 1;
+      grid-row: 3;
+      margin: 10px 0 0;
       color: #6f6c66;
       font-size: 12px;
       letter-spacing: 0.04em;
@@ -323,10 +340,11 @@
       table.brief td[data-price="on"]::before { content: "インサートあり"; }
       table.brief td[data-price="single"]::before { content: "料金"; }
       table.brief td.price { font-size: 18px; }
-      .brief-series { padding: 18px 16px; }
+      .brief-series { display: block; padding: 18px 16px; }
       .brief-series-names { font-size: 18px; }
-      .plan-amount { font-size: 24px; }
-      .brief-series-prices { justify-content: space-between; }
+      .brief-series-prices { align-items: flex-start; margin-top: 16px; text-align: left; }
+      .plan-multi { align-items: flex-start; }
+      .plan-amount { font-size: 40px; }
     }
     @media print {
       .site-head { display: none; }

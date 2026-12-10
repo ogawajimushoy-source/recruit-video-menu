@@ -264,6 +264,15 @@
     return line;
   }
 
+  function sidedFlat(fields) {
+    if (!fields || isSingle(fields) || fields.single) return null;
+    var interviewOn = briefHasAmount(fields.interview);
+    var workplaceOn = briefHasAmount(fields.workplace);
+    if (interviewOn && !workplaceOn) return { amount: fields.interview, kept: "interview" };
+    if (workplaceOn && !interviewOn) return { amount: fields.workplace, kept: "workplace" };
+    return null;
+  }
+
   function writePrices(tr, fields) {
     var cells = [];
     Array.prototype.forEach.call(tr.children, function (child) {
@@ -273,12 +282,22 @@
     if (isSingle(fields)) {
       if (cells[1]) cells[1].remove();
       cells[0].colSpan = 2;
+      delete cells[0].dataset.kept;
       var peeled = peelNote(fields.single);
       renderNoted(cells[0], peeled.amount, fields.note || peeled.note);
       return;
     }
+    var flat = sidedFlat(fields);
+    if (flat) {
+      if (cells[1]) cells[1].remove();
+      cells[0].colSpan = 2;
+      cells[0].dataset.kept = flat.kept;
+      renderNoted(cells[0], flat.amount, "（一律）");
+      return;
+    }
     if (cells.length === 1) {
       cells[0].colSpan = 1;
+      delete cells[0].dataset.kept;
       var second = document.createElement("td");
       second.className = "price";
       cells[0].after(second);
@@ -305,9 +324,14 @@
     var prices = card.querySelector(".card-prices");
     if (!prices) return;
     prices.textContent = "";
+    var flat = sidedFlat(fields);
     if (isSingle(fields)) {
       var peeled = peelNote(fields.single);
       prices.append(priceLine("料金", peeled.amount, fields.note || peeled.note));
+      return;
+    }
+    if (flat) {
+      prices.append(priceLine("料金", flat.amount, "（一律）"));
       return;
     }
     prices.append(priceLine(PRICE_LABELS[0], fields.interview));
@@ -356,6 +380,7 @@
     var samples = document.createElement("td");
     samples.className = "samples";
     row.append(heading, duration, samples);
+    var flat = sidedFlat(item);
     if (isSingle(item) || item.single) {
       var single = document.createElement("td");
       single.className = "price";
@@ -363,6 +388,13 @@
       var peeled = peelNote(item.single);
       renderNoted(single, peeled.amount, item.note || peeled.note);
       row.append(single);
+    } else if (flat) {
+      var flatCell = document.createElement("td");
+      flatCell.className = "price";
+      flatCell.colSpan = 2;
+      flatCell.dataset.kept = flat.kept;
+      renderNoted(flatCell, flat.amount, "（一律）");
+      row.append(flatCell);
     } else {
       [item.interview, item.workplace].forEach(function (value) {
         var cell = document.createElement("td");
@@ -389,7 +421,7 @@
     var prices = document.createElement("div");
     prices.className = "card-prices";
     card.append(title, cardDesc, meta, prices);
-    writeCard(card, item.single ? { single: item.single, note: item.note } : { interview: item.interview, workplace: item.workplace });
+    writeCard(card, (isSingle(item) || item.single) ? { single: item.single, note: item.note } : item);
     if (url) setVideos(card, url);
     section.querySelector(".cards").append(card);
   }
@@ -971,25 +1003,25 @@
     var first = series[0] || {};
     if (prices) {
       prices.textContent = "";
-      var single = document.createElement("span");
-      single.className = "plan-single";
-      single.textContent = first.single || "1本のみ 20万円／本";
-      var bar = document.createElement("span");
-      bar.className = "brief-slash";
-      bar.textContent = "｜";
       var multi = document.createElement("span");
       multi.className = "plan-multi";
       var badge = document.createElement("span");
       badge.className = "plan-badge";
       badge.textContent = first.badge || "2本以上で";
+      var figure = document.createElement("span");
+      figure.className = "plan-figure";
       var amount = document.createElement("span");
       amount.className = "plan-amount";
       amount.textContent = first.price || "15万円";
       var unit = document.createElement("span");
       unit.className = "plan-unit";
       unit.textContent = first.unit != null ? first.unit : "／本";
-      multi.append(badge, document.createTextNode(" "), amount, unit);
-      prices.append(single, bar, multi);
+      figure.append(amount, unit);
+      multi.append(badge, figure);
+      var single = document.createElement("span");
+      single.className = "plan-single";
+      single.textContent = first.single || "1本のみ 20万円／本";
+      prices.append(multi, single);
       markYen(single);
       markYen(amount);
     }
