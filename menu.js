@@ -390,10 +390,6 @@
     prices.className = "card-prices";
     card.append(title, cardDesc, meta, prices);
     writeCard(card, item.single ? { single: item.single, note: item.note } : { interview: item.interview, workplace: item.workplace });
-    var tax = document.createElement("p");
-    tax.className = "tax-note";
-    tax.textContent = "税別";
-    card.append(tax);
     if (url) setVideos(card, url);
     section.querySelector(".cards").append(card);
   }
@@ -1045,9 +1041,13 @@
             var label = group.label || "";
             var splitAt = label.indexOf("・");
             if (splitAt > 0 && splitAt < label.length - 1) {
-              groupName.append(document.createTextNode(label.slice(0, splitAt + 1)));
-              groupName.append(document.createElement("br"));
-              groupName.append(document.createTextNode(label.slice(splitAt + 1)));
+              var head = document.createElement("span");
+              head.className = "group-line";
+              head.textContent = label.slice(0, splitAt + 1);
+              var tail = document.createElement("span");
+              tail.className = "group-line";
+              tail.textContent = label.slice(splitAt + 1);
+              groupName.append(head, tail);
             } else {
               groupName.textContent = label;
             }

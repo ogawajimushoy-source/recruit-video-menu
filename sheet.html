@@ -177,11 +177,13 @@
     .status { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; }
     .status-off { color: #8a847c; }
     .status-quote { color: var(--ink); border-bottom: 1px solid #b7b1a6; }
+    .group-line { display: block; }
     .brief-caption {
-      margin: 0 0 16px;
+      margin: 0 0 10px;
       color: var(--muted);
       font-size: 12px;
       line-height: 1.8;
+      text-align: right;
     }
     .brief-series {
       margin-top: 28px;
@@ -278,43 +280,53 @@
       .site-head { position: static; padding: 16px 18px; }
       h1 { font-size: 30px; letter-spacing: 0.06em; }
       .promise { font-size: 16px; }
+      .group-line { display: inline; }
       .table-wrap { overflow: visible; }
-      table.brief, table.brief tbody, table.brief tr, table.brief th, table.brief td { display: block; width: auto; }
+      table.brief, table.brief tbody, table.brief tr { display: block; width: 100%; }
       table.brief { border: 0; }
       table.brief thead { display: none; }
-      table.brief tr { padding: 2px 0 12px; border-bottom: 1px solid var(--line); }
-      table.brief th, table.brief td { border: 0; padding: 3px 0; }
+      table.brief tr { padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
+      table.brief th, table.brief td { display: block; width: 100%; border: 0; box-sizing: border-box; }
       table.brief .group {
-        width: auto;
-        margin-top: 16px;
-        padding-top: 8px;
+        width: 100%;
+        margin-top: 18px;
+        padding: 8px 0 2px;
         background: transparent;
         text-align: left;
         font-size: 12px;
         letter-spacing: 0.16em;
         color: #6f6c66;
       }
+      table.brief th[scope="row"] { padding: 8px 0 2px; }
       table.brief td.duration,
-      table.brief td.price { text-align: left; white-space: normal; }
+      table.brief td.price {
+        position: relative;
+        min-height: 1.6em;
+        padding: 5px 0 5px 7.6em;
+        text-align: right;
+        white-space: normal;
+      }
       table.brief td.duration::before,
       table.brief td.price::before {
-        display: block;
-        margin-bottom: 1px;
+        position: absolute;
+        left: 0;
+        top: 5px;
         color: var(--muted);
         font-family: "Zen Kaku Gothic New", "Yu Gothic", sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 500;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
+        text-align: left;
       }
       table.brief td.duration::before { content: "尺の目安"; }
       table.brief td[data-price="off"]::before { content: "インサートなし"; }
       table.brief td[data-price="on"]::before { content: "インサートあり"; }
       table.brief td[data-price="single"]::before { content: "料金"; }
-      table.brief td.price { font-size: 20px; }
+      table.brief td.price { font-size: 18px; }
       .brief-series { padding: 18px 16px; }
       .brief-series-names { font-size: 18px; }
       .plan-amount { font-size: 24px; }
-      .brief-caption { text-align: left; }
+      .brief-series-prices { justify-content: space-between; }
     }
     @media print {
       .site-head { display: none; }
