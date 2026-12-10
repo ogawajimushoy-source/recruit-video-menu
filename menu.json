@@ -52,6 +52,12 @@
         "url": "https://www.youtube.com/watch?v=2lCpaZxnW6U"
       }
     ],
+    "row-1794462538667": [
+      {
+        "label": "株式会社マクニカ",
+        "url": "https://www.youtube.com/watch?v=pvVslmWrS8g"
+      }
+    ],
     "福利厚生紹介": [
       {
         "label": "商業施設運営会社",
@@ -88,9 +94,9 @@
       "name": "会社紹介",
       "description": "会社の全体像をひと目で",
       "duration": "3〜5分",
-      "video": "",
+      "video": "https://www.youtube.com/watch?v=pvVslmWrS8g",
       "interview": "提供対象外",
-      "workplace": "45万円"
+      "workplace": "55万円"
     },
     {
       "id": "row-1794529192476",
