@@ -903,16 +903,38 @@
     return groups;
   }
 
+  function briefHasAmount(value) {
+    var kind = showPrice(value).kind;
+    return kind === "price" || kind === "quote";
+  }
+
+  function briefFlatCell(tr, amount, note, kept) {
+    var single = document.createElement("td");
+    single.className = "price";
+    single.colSpan = 2;
+    single.dataset.price = "single";
+    if (kept) single.dataset.kept = kept;
+    tr.appendChild(single);
+    writePrices(tr, { single: amount, note: note || "（一律）" });
+    var cell = tr.querySelector("td.price");
+    if (!cell) return;
+    cell.dataset.price = "single";
+    if (kept) cell.dataset.kept = kept;
+  }
+
   function briefPriceCells(tr, item) {
     if (isSingle(item) || item.single) {
-      var single = document.createElement("td");
-      single.className = "price";
-      single.colSpan = 2;
-      single.dataset.price = "single";
-      tr.appendChild(single);
-      writePrices(tr, { single: item.single, note: item.note || "（一律）" });
-      var cell = tr.querySelector("td.price");
-      if (cell) cell.dataset.price = "single";
+      briefFlatCell(tr, item.single, item.note || "（一律）", "");
+      return;
+    }
+    var interviewOn = briefHasAmount(item.interview);
+    var workplaceOn = briefHasAmount(item.workplace);
+    if (interviewOn && !workplaceOn) {
+      briefFlatCell(tr, item.interview, "（一律）", "interview");
+      return;
+    }
+    if (workplaceOn && !interviewOn) {
+      briefFlatCell(tr, item.workplace, "（一律）", "workplace");
       return;
     }
     var off = document.createElement("td");

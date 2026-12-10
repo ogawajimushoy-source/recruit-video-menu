@@ -405,7 +405,7 @@
   </form>
   <p id="view-hint" class="view-hint"></p>
   <div id="stage"><p class="loading">料金表を読み込んでいます…</p></div>
-  <script src="menu.js?v=20"></script>
+  <script src="menu.js?v=21"></script>
   <script>
     var TOKEN_KEY = "fady-menu-token";
     var CONTENTS_API = "https://api.github.com/repos/ogawajimushoy-source/recruit-video-menu/contents/menu.json";
@@ -1233,6 +1233,7 @@
       fresh.className = "price";
       fresh.colSpan = 2;
       fresh.dataset.price = "single";
+      if (cell.dataset.kept) fresh.dataset.kept = cell.dataset.kept;
       var shown = MenuKit.showPrice(amount);
       if (shown.kind !== "price") {
         fresh.classList.add(shown.kind === "quote" ? "is-quote" : "na");
@@ -1483,6 +1484,7 @@
           });
           return;
         }
+        var keptCell = tr.querySelector("td.price[data-kept]");
         if (fields.single != null) {
           fields.single = priceValue(fields.single);
           if (MenuKit.showPrice(fields.single).kind !== "price") delete fields.note;
@@ -1490,6 +1492,18 @@
         } else {
           fields.interview = priceValue(fields.interview);
           fields.workplace = priceValue(fields.workplace);
+        }
+        if (keptCell) {
+          var keptAmount = fields.single;
+          if (keptCell.dataset.kept === "interview") {
+            fields.interview = keptAmount;
+            fields.workplace = "提供対象外";
+          } else {
+            fields.interview = "提供対象外";
+            fields.workplace = keptAmount;
+          }
+          delete fields.single;
+          delete fields.note;
         }
         if (tr.dataset.extra === "1") {
           var item = null;
