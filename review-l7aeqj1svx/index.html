@@ -648,7 +648,75 @@ dialog .series-policy{font-size:13px;line-height:1.65;color:#526260;margin-top:1
   .product-detail .examples{display:flex;gap:5px 16px;flex-wrap:wrap}
   .product-detail .examples a{border:none;padding:6px 0;color:#185c51;text-underline-offset:4px;overflow-wrap:anywhere}
   </style>
-</head>
+<style>#proposal {display:none}
+.pick,.info {cursor:pointer;border:0;background:none;color:inherit;font:inherit;padding:0;text-align:left}
+.info {font-size:16px;color:#416a65;padding:0 6px}
+table.brief tbody tr {cursor:pointer}
+table.brief tr.chosen>:not(.group),.brief-series.chosen {background:#fff3db}
+table.brief td.selected {box-shadow:inset 0 -3px #b08031!important}
+.field {display:grid;font-size:13px;margin:7px 0;gap:3px;color:#37534e}
+dialog textarea,dialog input,dialog select {min-width:0;cursor:text;padding:9px;border:1px solid #b9ceca;border-radius:6px;font:inherit;color:#173b38}
+dialog textarea {width:100%;min-height:78px;resize:vertical}
+dialog select {cursor:pointer}
+dialog p,.stack button,.line b {overflow-wrap:anywhere;white-space:pre-line}
+body.preview .sheet,body.preview .site-head {display:none}
+body.preview #proposal {display:block;margin:auto;width:min(100%,800px);padding:0 14px 30px}
+body.preview {background:#edf2f1}
+#proposal .page {background:white;margin-top:16px;border-top:6px solid #144d44;box-shadow:0 12px 42px #244a3912;padding:36px 38px;color:#162f31;font:14px/1.65 "Yu Gothic UI",Meiryo,sans-serif;overflow-wrap:anywhere}
+.letter,.grand {display:flex;justify-content:space-between;align-items:center}
+.letter {font:12px/1.5 Georgia,serif;white-space:pre;letter-spacing:.14em;color:#286056}
+#proposal h2 {font:600 29px/1.3 "Yu Mincho",serif;letter-spacing:.08em;margin:27px 0 12px}
+#proposal h3 {font-size:17px;margin:0 0 18px}
+.intro:not(:empty) {padding:14px 18px;border-left:3px solid #b69661;background:#f8f6f0;white-space:pre-line}
+.grid {display:grid;grid-template-columns:36% 26% 15% 9% 14%;margin-top:22px}
+.grid>* {padding:11px 4px;border-bottom:1px solid #dbe3e0;text-align:right;align-content:center}
+.grid>:nth-child(5n+1),.grid>:nth-child(5n+2) {text-align:left}
+.grid>b {font-size:12px;color:#456962;border-bottom:2px solid #40645b}
+.grid small {display:block;color:#465c60;font-size:12px}
+.grand {background:#12483f;color:white;padding:9px 14px;margin:12px 0 22px}
+.grand strong {font-size:25px}
+#proposal h4 {font-size:13px;margin:16px 0 4px;color:#245449}
+#proposal p {font-size:12px;margin:3px 0;color:#344949}
+#proposal .intro p {font-size:14px}
+#proposal footer {font-weight:bold;text-align:right;border-top:1px solid #baad91;margin-top:25px;padding-top:12px}
+@media screen and (max-width:700px){
+  .site-head .tools {width:100%;justify-content:space-between;gap:1px}
+  .tools button {font-size:12px;padding:5px}
+  table.brief .name {justify-content:start}
+  table.brief tr.chosen td.selected {background:#fff1ce}
+  #proposal .page {padding:16px}
+  #proposal h2 {font-size:20px}
+  .letter {font-size:9px;letter-spacing:0}
+  .grid {grid-template-columns:1fr 1fr 1fr}
+  .grid>b {display:none}
+  .grid>div:nth-child(5n+1),.grid>div:nth-child(5n+2) {grid-column:1/-1;border:0;padding:4px}
+  .grid>div:nth-child(5n+3):before {content:"単価 "}.grid>div:nth-child(5n):before {content:"小計 "}
+  .grid>div {font-size:12px}
+}
+@media screen and (max-width:369px){.tools button{font-size:11px;padding-inline:3px}}
+@media print {
+  .info,.actions {display:none!important}
+  table.brief tr.chosen>:not(.group),.brief-series.chosen {background:transparent}
+  table.brief td.selected {box-shadow:none!important}
+  body.preview {background:white}
+  body.preview #proposal {width:100%;padding:0}
+  #proposal .page {width:714px;margin:0;box-shadow:none;padding:22px 24px;print-color-adjust:exact}
+}
+
+.tools{gap:5px}
+dialog .actions{align-items:center}
+dialog .actions small{flex:1 1 200px;text-align:left;color:#4e635d}
+#content>input{margin:5px 0;width:49%}
+#content>textarea{margin:6px 0}
+@media screen and (max-width:900px){.tools button{padding-inline:7px}}
+@media screen and (max-width:760px){
+ .site-head .brand,.tools #copy{display:none}
+ .site-head .tools{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
+ .tools button,.site-head .tools button{display:block;text-align:center;min-height:34px;padding:5px;font-size:13px}
+ #content>input{width:100%}
+}
+@media print{#proposal{display:none}body.preview #proposal{display:block}}
+</style></head>
 <body>
   <header class="site-head">
     <a class="company brand" href="#">株式会社ファディー</a>
@@ -687,7 +755,7 @@ dialog .series-policy{font-size:13px;line-height:1.65;color:#526260;margin-top:1
     </section>
     <p class="company brief-foot">株式会社ファディー</p>
   </main>
-  <dialog><button id="close">閉じる</button><div id="content"></div></dialog>
+  <article id="proposal"></article><dialog><button id="close">閉じる</button><div id="content"></div></dialog>
   <script>(function () {
   var CATEGORIES = {
     representative: "代表",
@@ -2099,6 +2167,202 @@ function initSheet(data) {
     try{await navigator.clipboard.writeText(url);$('#copy').textContent='コピー済み'}catch{prompt('お客様用URL',url)}
   };
 
+
+function startProposal(){
+  const paper=$('#proposal'),catalog=new Map(),selected=new Map();
+  const today=()=>new Date().toLocaleDateString('sv-SE');
+  const terms={issuer:data.page.company,included:data.terms.groups[0].items,notes:data.brief.notes,series:data.seriesIntro.lead};
+  let client='',goal='',reason='',date=today();
+  function resetDraft(){selected.clear();client=goal=reason='';date=today();paper.replaceChildren()}
+  function boot(){
+    const tools=$('.tools');
+    button(tools,'提案書',edit,'primary').id='make';
+    for(const row of rows){
+      const x=catalog.get(row.dataset.id);if(!x)continue;
+      const name=row.querySelector('.detail');
+      name.className='pick';name.title='提案に追加・解除';name.onclick=null;
+      const more=button(row.querySelector('.name'),'',e=>{e.stopPropagation();details(x.id)},'info');
+      more.innerHTML='<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.7"/><path d="M8 7v4.5M8 4.4v1.2"/></svg>';
+      more.ariaLabel=x.name+'の詳細';
+      row.onclick=e=>{
+        if(e.target.closest('.group,.sample-btn,.info'))return;
+        const i=[...row.querySelectorAll('td.price')].indexOf(e.target.closest('td.price'));
+        const prev=selected.get(x.id);
+        if(prev&&(i<0||prev.mode===i))selected.delete(x.id);
+        else selected.set(x.id,{...x,qty:prev?.qty||1,member:prev?.member||0,mode:Math.max(i,0)});
+        sync();
+      };
+    }
+    series.addEventListener('series-open',({detail:{index,heading}})=>{
+      const s=data.series[index];
+      const x=catalog.get(s.id||'series-'+index);
+      if(x)button(heading,selected.has(x.id)?'提案内容を確認':'このシリーズを提案に追加',()=>{
+        if(!selected.has(x.id))selected.set(x.id,{...x});
+        edit();
+      },'primary');
+    });
+    const showSeries=series.onclick;
+    series.onclick=()=>{
+      showSeries();
+      const stack=add(content,'div','','stack');
+      for(const x of catalog.values())if(x.series)button(stack,x.name+'を提案に追加',()=>{if(!selected.has(x.id))selected.set(x.id,{...x});edit()});
+    };
+    sync();
+  }
+  const needs=button($('.tools'),'採用課題から選ぶ',null);
+  needs.id='needs';
+
+  function proposalFields(){
+    const bar=add(content,'div','','actions');
+    add(bar,'small','入力した内容は保存されません。必要な場合はPDFで保存してください。');
+    const d=add(bar,'input');d.type='date';d.value=date;d.ariaLabel='提案日';d.onchange=()=>date=d.value||today();
+  }
+  const money = n => Number.isFinite(n) ? Number(n.toFixed(3)) + '万円' : '別途見積もり';
+  function amount(text) {
+    const match = MenuKit.yen(text).replace(/\s/g,'').match(/^(\d+(?:\.\d+)?)万円$/);
+    return match ? Number(match[1]) : NaN;
+  }
+  const unit = x => x.series && x.qty >= 2 ? x.multi : x.options[x.mode].value;
+  const sum = list => list.reduce((a,x) => a + x.qty * (unit(x) ?? NaN),0);
+  for (const group of MenuKit.briefGroups(data)) {
+    for (const item of group.rows) {
+      const options = [];
+      for (const [field,label] of [['single','一律'],['interview','インタビューのみ'],['workplace','仕事風景込み']]) {
+        if (MenuKit.showPrice(item[field]).kind !== 'off') options.push({field,label,value:amount(item[field])});
+      }
+      if (options.length) catalog.set(item.id,{...item,category:group.category,options,mode:0,qty:1});
+    }
+  }
+  (data.series || []).forEach((s,i) => {
+    const id = s.id || 'series-'+i;
+    const single = s.single.match(/(\d+(?:\.\d+)?万円)/);
+    catalog.set(id,{id,name:s.title,description:s.lead,duration:"2〜3分",series:true,qty:1,mode:0,
+      options:[{field:"workplace",label:s.insert,value:amount(single?.[1])}],multi:amount(s.price)});
+  });
+  function sync() {
+    for (const row of rows) {
+      const x = selected.get(row.dataset.id);
+      row.classList.toggle('chosen',!!x);
+      row.querySelector('.pick')?.setAttribute('aria-pressed',String(!!x));
+      row.querySelectorAll('td.price').forEach((cell,i)=>cell.classList.toggle('selected',!!x && x.mode===i));
+    }
+    $('.brief-series').classList.toggle('chosen',[...selected.values()].some(x=>x.series));
+    $('#make').textContent = '提案書を作成' + (selected.size ? '（'+selected.size+'）' : '');
+  }
+  const plans=[
+    ['応募数を増やしたい','会社の特徴と社員の入社理由を組み合わせ、応募を考えるきっかけをつくります。',['row-1794462538667','社員紹介（1名）']],
+    ['採用のミスマッチを減らしたい','一日の流れを見せ、対談で仕事の大変さや周囲の支えも伝えます。',['row-1794462275393','代表×社員 対談']],
+    ['社風や人間関係を伝えたい','社員の経験と対談でのやりとりから、一緒に働く人の雰囲気を伝えます。',['社員紹介（1名）','代表×社員 対談']],
+    ['経営理念への共感を高めたい','代表の想いと社員の実体験を通して、理念が仕事にどう表れるかを伝えます。',['代表者メッセージ','社員紹介（1名）']],
+    ['仕事内容を具体的に伝えたい','事業の全体像から社員の一日へと視点を移し、入社後の仕事をイメージできるようにします。',['row-1794529192476','row-1794462275393']],
+    ['採用サイトを充実させたい','冒頭の映像で関心を引き、会社紹介で仕事と組織への理解を深めます。',['row-1794807835279','row-1794462538667']],
+    ['新卒採用を強化したい','社員の一日と入社後の成長を紹介し、初めて働く姿を具体的に描きます。',['row-1794462275393','社員紹介（1名）']]
+  ];
+  $('#needs').onclick=()=>{
+    open('採用課題から選ぶ');
+    add(content,'p','選ぶと提案内容を入れ替えます。撮影方法・本数は後で変更できます。');
+    const stack=add(content,'div','','stack');
+    for(const [title,why,ids] of plans) {
+      if(ids.some(id=>!catalog.has(id))) continue;
+      const items=ids.map(id=>({...catalog.get(id),mode:catalog.get(id).options.length-1}));
+      const b=button(stack,title+'　'+money(sum(items))+'（税別）',()=>{
+        selected.clear(); goal=title; reason=why;
+        items.forEach(x=>selected.set(x.id,x)); edit();
+      });
+      add(b,'span',items.map(x=>x.name).join(' ＋ '));
+      add(b,'span',why);
+    }
+  };
+  function edit() {
+    sync(); open('提案内容の確認');
+    if (!selected.size) {
+      add(content,'p','一覧の商品名か金額をタップして追加できます。');
+      button(content,'一覧から選ぶ',()=>box.close());button(content,'採用課題から選ぶ',$('#needs').onclick,'primary');return;
+    }
+    proposalFields();
+    const input=add(content,'input');input.autocomplete='off';
+    input.placeholder='宛先の会社名（任意）'; input.value=client; input.oninput=()=>client=input.value.trim();
+    const purpose=add(content,'input');
+    purpose.placeholder='採用課題'; purpose.value=goal; purpose.oninput=()=>goal=purpose.value;
+    const memo=add(content,'textarea');
+    memo.style.width='100%';memo.placeholder='提案理由（任意）';memo.value=reason;memo.oninput=()=>reason=memo.value;
+    for(const x of selected.values()){
+      const line=add(content,'div','','line');
+      add(line,'b',x.name);
+      if(x.memberIds){
+        const who=add(line,'select');who.ariaLabel='対談の組み合わせ';
+        x.members.forEach((m,i)=>add(who,'option',m).value=i);
+        who.value=x.member||0;who.onchange=()=>{x.member=who.selectedIndex;edit()};
+      }
+      if(x.options.length>1){
+        const select=add(line,'select');select.ariaLabel=x.name+'の撮影方法';
+        x.options.forEach((o,i)=>add(select,'option',o.label).value=i);
+        select.value=x.mode;select.onchange=()=>{x.mode=select.selectedIndex;edit()};
+      } else add(line,'small',x.options[0].label);
+      const qty=add(line,'input');qty.type='number';qty.min=1;qty.max=999;qty.value=x.qty;qty.ariaLabel=x.name+'の本数';
+      const subtotal=add(line,'span','本　'+money(unit(x)*x.qty));
+      qty.oninput=()=>{
+        x.qty=Math.min(999,Math.max(1,Math.floor(Number(qty.value)||1)));
+        subtotal.textContent='本　'+money(unit(x)*x.qty);
+        content.querySelector('.total').textContent='概算合計（税別）　'+money(sum([...selected.values()]));
+      };
+      qty.onchange=()=>{qty.value=x.qty};
+      button(line,'削除',()=>{selected.delete(x.id);edit()});
+    }
+    add(content,'div','概算合計（税別）　'+money(sum([...selected.values()])),'total');
+    const actions=add(content,'div','','actions');
+    button(actions,'新しい提案',()=>{
+      if(!confirm('現在の選択、宛先、提案内容をクリアしますか？')) return;
+      resetDraft();sync();box.close();
+    });
+    button(actions,'一覧に戻る',()=>box.close());
+    button(actions,'提案書を表示',preview,'primary');
+  }
+
+  function preview(){
+    box.close();paper.replaceChildren();document.body.classList.add('preview');
+    document.title='採用動画 制作提案書 '+date;
+    const actions=add(paper,'div','','actions');
+    function back(){document.body.classList.remove('preview');document.title='採用動画 料金表'}
+    button(actions,'料金表に戻る',back);
+    button(actions,'編集',()=>{back();edit()});
+    button(actions,'印刷・PDF保存',()=>window.print(),'primary');
+    const page=add(paper,'section','','page');
+    const top=add(page,'div','','letter');
+    add(top,'b','RECRUITMENT FILM    /    PROPOSAL');add(top,'span',date.replaceAll('-','.'));
+    add(page,'h2','採用動画 制作のご提案');
+    if(client)add(page,'h3',client+' 御中');
+    const intro=add(page,'div','','intro');
+    if(goal)add(intro,'strong','採用課題　'+goal);
+    if(reason)add(intro,'p',reason);
+    const grid=add(page,'div','','grid');
+    for(const t of ['ご提案内容','撮影方法・長さ','単価','本数','小計'])add(grid,'b',t);
+    for(const x of selected.values()){
+      const title=add(grid,'div');
+      add(title,'strong',x.memberIds?'対談（'+x.members[x.member||0]+'）':x.name);
+      add(title,'small',x.memberIds?x.memberDescriptions?.[x.member||0]:x.description);
+      const method=add(grid,'div',x.options[x.mode].label);
+      add(method,'small',x.duration);
+      add(grid,'div',money(unit(x)));add(grid,'div',x.qty+'本');add(grid,'div',money(unit(x)*x.qty));
+    }
+    const total=add(page,'div','','grand');
+    add(total,'span','概算合計　税別');add(total,'strong',money(sum([...selected.values()])));
+    add(page,'h4','基本料金に含まれるもの');
+    add(page,'p',terms.included.join(' ／ '));
+    add(page,'h4','ご確認事項');
+    for(const note of terms.notes)add(page,'p',note);
+    if([...selected.values()].some(x=>x.series))add(page,'p',terms.series);
+    add(page,'footer',terms.issuer+'　｜　採用動画制作');
+    function fit(){
+      page.style.zoom=1;
+      if(page.offsetHeight)page.style.zoom=Math.min(1,1010/page.offsetHeight);
+    }
+    window.onbeforeprint=fit;window.onafterprint=()=>page.style.zoom=1;
+    window.scrollTo(0,0);
+  }
+
+boot();}
+startProposal();
   new ResizeObserver(()=>document.documentElement.style.setProperty('--nav-height',$('.site-head').offsetHeight+'px')).observe($('.site-head'));
 }
 MenuKit.load().then(data=>{
