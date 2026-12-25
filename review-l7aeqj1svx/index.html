@@ -594,7 +594,7 @@ body{--rule:#dce5e4;--weak:#ebf0ef;--separator:#b8cecb}
  body table.brief :is(th,td){border-left:0;border-right:0}
  body table.brief thead th {border:0}
  body table.brief tbody :is(th,td){border-block:1px solid var(--rule)}
- body table.brief tbody tr:has(.group):not(:first-child)>*{border-top:1px solid var(--separator)}
+ body table.brief tbody tr:has(.group):not(:first-child)>*{border-top:2px solid #abc4bf}
  body table.brief tbody td.price+td.price {border-left:1px solid var(--weak)}
  body table.brief tbody th[scope=row]{padding-left:14px}
  body table.brief tbody .group{letter-spacing:.03em}
@@ -611,6 +611,7 @@ body{--rule:#dce5e4;--weak:#ebf0ef;--separator:#b8cecb}
 @media screen and (max-width:700px){
  table.brief tbody tr{border:0;box-shadow:0 1px 0 var(--rule);border-radius:6px}
  table.brief .group{background:transparent;padding-top:9px}
+ body table.brief tbody tr:not(:first-child)>.group{border-top:2px solid #abc4bf}
 }
 table.brief .name button.info{display:inline-grid;place-items:center;vertical-align:middle;width:30px;min-height:32px;margin:-5px -6px -5px 1px;padding:0;line-height:1;color:#768586}
 .info svg{height:12px;width:12px}
