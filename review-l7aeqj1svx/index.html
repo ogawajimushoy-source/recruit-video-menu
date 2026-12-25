@@ -2230,8 +2230,8 @@ function startProposal(){
   const paper=$('#proposal'),catalog=new Map(),selected=new Map();
   const today=()=>new Date().toLocaleDateString('sv-SE');
   const terms={issuer:data.page.company,included:data.terms.groups[0].items,notes:data.brief.notes,series:data.seriesIntro.lead};
-  let client='',goal='',reason='',date=today();
-  function resetDraft(){selected.clear();client=goal=reason='';date=today();paper.replaceChildren()}
+  let client='',date=today();
+  function resetDraft(){selected.clear();client='';date=today();paper.replaceChildren()}
   function boot(){
     const tools=$('.tools');
     button(tools,'提案書',edit,'primary').id='make';
@@ -2273,7 +2273,7 @@ function startProposal(){
   function proposalFields(){
     const bar=add(content,'div','','actions');
     add(bar,'small','入力した内容は保存されません。必要な場合はPDFで保存してください。');
-    const d=add(bar,'input');d.type='date';d.value=date;d.ariaLabel='提案日';d.onchange=()=>date=d.value||today();
+    add(bar,'small','提案日　'+date.replaceAll('-','.'));
   }
   const money = n => Number.isFinite(n) ? Number(n.toFixed(3)) + '万円' : '別途見積もり';
   function amount(text) {
@@ -2324,7 +2324,7 @@ function startProposal(){
       if(ids.some(id=>!catalog.has(id))) continue;
       const items=ids.map(id=>({...catalog.get(id),mode:catalog.get(id).options.length-1}));
       const b=button(stack,title+'　'+money(sum(items))+'（税別）',()=>{
-        selected.clear(); goal=title; reason=why;
+        selected.clear();
         items.forEach(x=>selected.set(x.id,x)); edit();
       });
       add(b,'span',items.map(x=>x.name).join(' ＋ '));
@@ -2339,11 +2339,8 @@ function startProposal(){
     }
     proposalFields();
     const input=add(content,'input');input.autocomplete='off';
-    input.placeholder='宛先の会社名（任意）'; input.value=client; input.oninput=()=>client=input.value.trim();
-    const purpose=add(content,'input');
-    purpose.placeholder='採用課題'; purpose.value=goal; purpose.oninput=()=>goal=purpose.value;
-    const memo=add(content,'textarea');
-    memo.style.width='100%';memo.placeholder='提案理由（任意）';memo.value=reason;memo.oninput=()=>reason=memo.value;
+    input.id='destination';input.ariaLabel='会社名';input.placeholder='会社名（御中は自動で付きます）';input.style.cssText='width:100%;box-sizing:border-box;font-size:16px;margin:6px 0';
+    input.value=client;input.oninput=()=>{input.setCustomValidity('');client=input.value.trim()};
     for(const x of selected.values()){
       const line=add(content,'div','','line');
       add(line,'b',x.name);
@@ -2390,9 +2387,6 @@ function startProposal(){
     add(top,'b','RECRUITMENT FILM    /    PROPOSAL');add(top,'span',date.replaceAll('-','.'));
     add(page,'h2','採用動画 制作のご提案');
     if(client)add(page,'h3',client+' 御中');
-    const intro=add(page,'div','','intro');
-    if(goal)add(intro,'strong','採用課題　'+goal);
-    if(reason)add(intro,'p',reason);
     const grid=add(page,'div','','grid');
     for(const t of ['ご提案内容','撮影方法・長さ','単価','本数','小計'])add(grid,'b',t);
     for(const x of selected.values()){
